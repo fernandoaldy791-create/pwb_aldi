@@ -19,7 +19,6 @@ class Keranjang_model extends CI_Model
         return ($this->db->affected_rows() != 1) ? false : true;
     }
 
-    // keranjang milik pelanggan tertentu (null jika bukan miliknya)
     public function getKeranjangByIdAndPelanggan($id_keranjang, $pelanggan_id)
     {
         $this->db->where('id_keranjang', $id_keranjang);
@@ -42,16 +41,16 @@ class Keranjang_model extends CI_Model
         return $query->result_array();
     }
 
-    // true bila query berhasil (walau nilainya sama dengan sebelumnya, mis. total tidak berubah)
     public function ubah($data, $id)
     {
         $this->db->where('id_keranjang', $id);
-        return (bool) $this->db->update($this->_table, $data);
+        $this->db->update($this->_table, $data);
+        return ($this->db->affected_rows() != 1) ? false : true;
     }
 
-    // item di keranjang_produk ikut terhapus (ON DELETE CASCADE)
     public function hapus($id)
     {
-        return (bool) $this->db->delete($this->_table, array('id_keranjang' => $id));
+        $this->db->delete($this->_table, array('id_keranjang' => $id));
+        return ($this->db->affected_rows() != 1) ? false : true;
     }
 }

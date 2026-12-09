@@ -17,6 +17,7 @@
             <?php if ($this->session->flashdata('message')) : ?>
                 <?= $this->session->flashdata('message') ?>
             <?php endif ?>
+
             <main class="form-signin w-100 m-auto">
                 <form id="form_login" method="POST" data-bitwarden-watching="1">
                     <div class="form-floating">
@@ -33,11 +34,12 @@
                             <input type="checkbox" value="remember-me"> Remember me
                         </label>
                     </div>
+
                     <button form="form_login" class="w-100 btn btn-lg btn-success" type="submit">Login</button>
                     <hr>
-                        <a href="<?= base_url('register') ?>" class="w-100 btn btn-lg btn-primary" type="submit">Register</a>
-                    </form>
-                </main>
-            </div>
+                    <a href="<?= base_url('register') ?>" class="w-100 btn btn-lg btn-primary" type="submit">Register</a>
+                </form>
+            </main>
+        </div>
     </div>
 </div>

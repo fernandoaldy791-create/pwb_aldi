@@ -40,54 +40,54 @@
                     <?php endif; ?>
 
                     <div class="form-group">
-                        <label for="nama_ekspedisi068">Nama Ekspedisi</label>
+                        <label for="nama_ekspedisi032">Nama Ekspedisi</label>
                         <input
                             type="text"
-                            name="nama_ekspedisi068"
-                            id="nama_ekspedisi068"
+                            name="nama_ekspedisi032"
+                            id="nama_ekspedisi032"
                             class="form-control"
                             maxlength="100"
-                            value="<?= set_value('nama_ekspedisi068'); ?>"
+                            value="<?= set_value('nama_ekspedisi032'); ?>"
                             placeholder="JNE, JNT, dll"
                             required>
                     </div>
 
                     <div class="form-group">
-                        <label for="jenis_layanan068">Jenis Layanan</label>
+                        <label for="jenis_layanan032">Jenis Layanan</label>
                         <textarea
-                            name="jenis_layanan068"
-                            id="jenis_layanan068"
+                            name="jenis_layanan032"
+                            id="jenis_layanan032"
                             class="form-control"
                             rows="3"
                             maxlength="100"
-                            placeholder="Reguler, Express"><?= set_value('jenis_layanan068'); ?></textarea>
+                            placeholder="Reguler, Express"><?= set_value('jenis_layanan032'); ?></textarea>
                     </div>
 
                     <div class="form-group">
-                        <label for="tarif_per_kg068">Tarif Per Kilogram</label>
+                        <label for="tarif_per_kg032">Tarif Per Kilogram</label>
                         <input
                             type="number"
-                            name="tarif_per_kg068"
-                            id="tarif_per_kg068"
+                            name="tarif_per_kg032"
+                            id="tarif_per_kg032"
                             class="form-control"
                             min="0"
                             step="1"
-                            value="<?= set_value('tarif_per_kg068'); ?>"
+                            value="<?= set_value('tarif_per_kg032'); ?>"
                             required>
                     </div>
 
                     <div class="form-group">
-                        <label for="status068">Status</label>
+                        <label for="status032">Status</label>
                         <select
-                            name="status068"
-                            id="status068"
+                            name="status032"
+                            id="status032"
                             class="form-control"
                             required>
                             <option value=""> Aktif, Tidak Aktif </option>
-                            <option value="Aktif" <?= set_select('status068', 'Aktif'); ?>>
+                            <option value="Aktif" <?= set_select('status032', 'Aktif'); ?>>
                                 Aktif
                             </option>
-                            <option value="Nonaktif" <?= set_select('status068', 'Nonaktif'); ?>>
+                            <option value="Nonaktif" <?= set_select('status032', 'Nonaktif'); ?>>
                                 Nonaktif
                             </option>
                         </select>

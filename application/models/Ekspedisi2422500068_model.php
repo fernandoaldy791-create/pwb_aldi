@@ -9,7 +9,7 @@ class Ekspedisi2422500068_model extends CI_Model
     public function get_all()
     {
         return $this->db
-            ->order_by('id_ekspedisi068', 'ASC')
+            ->order_by('id_ekspedisi032', 'ASC')
             ->get($this->table)
             ->result_array();
     }
@@ -18,7 +18,7 @@ class Ekspedisi2422500068_model extends CI_Model
     {
         return $this->db
             ->get_where($this->table, array(
-                'id_ekspedisi068' => (int) $id
+                'id_ekspedisi032' => (int) $id
             ))
             ->row_array();
     }
@@ -31,14 +31,14 @@ class Ekspedisi2422500068_model extends CI_Model
     public function update($id, $data)
     {
         return $this->db
-            ->where('id_ekspedisi068', (int) $id)
+            ->where('id_ekspedisi032', (int) $id)
             ->update($this->table, $data);
     }
 
     public function delete($id)
     {
         return $this->db
-            ->where('id_ekspedisi068', (int) $id)
+            ->where('id_ekspedisi032', (int) $id)
             ->delete($this->table);
     }
 

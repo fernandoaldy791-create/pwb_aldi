@@ -3,30 +3,49 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class Pesanan_model extends CI_Model
 {
+    private $_table = "pesanan";
+
+    // Menampilkan semua pesanan
+    public function get_all()
+    {
+        $query = $this->db->get($this->_table);
+        return $query->result_array();
+    }
+
+    // Mengambil detail pesanan berdasarkan id_pesanan
+    public function get_by_id($id_pesanan)
+    {
+        $this->db->where('id_pesanan', $id_pesanan);
+        $query = $this->db->get($this->_table);
+        return $query->row_array();
+    }
+
+    // Mengambil semua pesanan berdasarkan pelanggan_id (terbaru di atas)
     public function get_by_pelanggan($pelanggan_id)
     {
-        return $this->db->where('pelanggan_id', (int) $pelanggan_id)
-            ->order_by('id_pesanan', 'DESC')
-            ->get('pesanan')->result_array();
+        $this->db->where('pelanggan_id', $pelanggan_id);
+        $this->db->order_by('id_pesanan', 'DESC');
+        $query = $this->db->get($this->_table);
+        return $query->result_array();
     }
 
-    // hanya pesanan milik pelanggan yang bersangkutan
-    public function get_by_id_pelanggan($id, $pelanggan_id)
+    // tambah pesanan
+    public function tambah($data)
     {
-        return $this->db->get_where('pesanan', array(
-            'id_pesanan' => (int) $id,
-            'pelanggan_id' => (int) $pelanggan_id
-        ))->row_array();
+        $this->db->insert($this->_table, $data);
+        if ($this->db->affected_rows() == 1) {
+            return $this->db->insert_id();
+        }
+        return false;
     }
 
-    public function get_items($pesanan_id)
+    // [P13] Semua pesanan + data pelanggan (untuk daftar admin)
+    public function get_all_psnpel()
     {
-        $this->db->select('pp.jumlah, pp.harga, p.id_produk, p.nama, '
-            . '(SELECT g.nama_gambar FROM produk_gambar g WHERE g.produk_id = p.id_produk ORDER BY g.id_gambar ASC LIMIT 1) AS gambar', FALSE);
-        $this->db->from('pesanan_produk pp');
-        $this->db->join('produk p', 'p.id_produk = pp.produk_id');
-        $this->db->where('pp.pesanan_id', (int) $pesanan_id);
-        $this->db->order_by('pp.id_pesanan_produk', 'ASC');
+        $this->db->select('pesanan.*, pelanggan.nama_pelanggan, pelanggan.email');
+        $this->db->from($this->_table);
+        $this->db->join('pelanggan', 'pelanggan.id_pelanggan=pesanan.pelanggan_id');
+        $this->db->order_by('pesanan.tanggal_pesanan', 'DESC');
         return $this->db->get()->result_array();
     }
 }

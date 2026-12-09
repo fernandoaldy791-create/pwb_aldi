@@ -6,117 +6,129 @@ class Kategori_controller extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        is_admin_logged_in();
-        $this->load->model('Produk_kategori_model', 'kategori_model');
-        $this->load->library('form_validation');
+        is_admin_logged_in();               // helper login (admin_login_helper.php)
+        $this->load->helper('form');        // form_error(), set_value()
+        $this->load->model('Produk_kategori_model');
     }
 
-    private function render($view, $data = array())
+    // ---------- helper internal (diawali _ sehingga tidak bisa diakses lewat URL) ----------
+
+    private function _render($view, $data = array())
     {
-        $data['title'] = isset($data['title']) ? $data['title'] : 'Kategori Produk';
-        $data['full_name'] = $this->session->userdata('full_name');
+        $data['full_name'] = $this->session->userdata('full_name'); // dipakai sidebar.php
+
         $this->load->view('administrator/templates/header', $data);
         $this->load->view('administrator/templates/sidebar', $data);
-        $this->load->view('kategori/' . $view, $data);
+        $this->load->view($view, $data);
         $this->load->view('administrator/templates/footer');
     }
 
+    private function _alert($type, $message)
+    {
+        $icon = ($type === 'success') ? 'fa-check-circle' : 'fa-exclamation-triangle';
+
+        $this->session->set_flashdata('message',
+            '<div class="alert alert-' . $type . ' alert-dismissible fade show" role="alert">
+                <i class="fas ' . $icon . ' mr-2"></i> ' . $message . '
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>');
+    }
+
+    // ---------- READ ----------
+
     public function index()
     {
-        $data['title'] = 'Data Kategori | PWB';
-        $data['kategori'] = $this->kategori_model->get_all();
-        $this->render('index', $data);
+        $data['title']         = 'Kategori';
+        $data['list_kategori'] = $this->Produk_kategori_model->get_all();
+
+        $this->_render('administrator/kategori/index', $data);
     }
 
-    public function tambah()
-    {
-        $this->render('tambah_kategori', array('title' => 'Tambah Kategori | PWB'));
-    }
+    // ---------- CREATE ----------
 
-    public function simpan()
+    public function tambah_kategori()
     {
-        $this->form_validation->set_rules('nama', 'Nama kategori', 'required|trim|max_length[100]');
-        $this->form_validation->set_rules('deskripsi', 'Deskripsi', 'trim|max_length[100]');
+        $data['title'] = 'Tambah Kategori';
 
-        if ($this->form_validation->run() === FALSE) {
-            $this->render('tambah_kategori', array('title' => 'Tambah Kategori | PWB'));
-            return;
+        $this->form_validation->set_rules('nama_kategori', 'Nama Kategori', 'required');
+
+        if ($this->form_validation->run() !== FALSE) {
+            $this->_simpan_kategori();
+        } else {
+            $this->_render('administrator/kategori/tambah_kategori', $data);
         }
+    }
 
+    private function _simpan_kategori()
+    {
         $data = array(
-            'nama' => trim($this->input->post('nama', TRUE)),
-            'deskripsi' => trim($this->input->post('deskripsi', TRUE))
+            'nama'      => ucwords($this->input->post('nama_kategori', TRUE)),
+            'deskripsi' => ucfirst($this->input->post('deskripsi_kategori', TRUE))
         );
 
-        if ($this->kategori_model->insert($data)) {
-            $this->session->set_flashdata('success', 'Kategori berhasil ditambahkan.');
+        if ($this->Produk_kategori_model->tambah($data)) {
+            $this->_alert('success', 'Berhasil menambahkan kategori!!');
         } else {
-            $this->session->set_flashdata('error', 'Kategori gagal ditambahkan.');
+            $this->_alert('danger', 'Gagal menambahkan kategori!!');
         }
         redirect('admin/kategori');
     }
+        // ---------- DELETE ----------
 
-    public function hapus($id)
+    public function hapus_kategori($id)
     {
-        if (!$this->kategori_model->get_by_id($id)) {
-            show_404();
-            return;
-        }
+        // cek apakah ada kategori
+        $kategori = $this->Produk_kategori_model->get_by_id($id);
 
-        // kategori yang masih dipakai produk tidak boleh dihapus (relasi foreign key)
-        if ($this->kategori_model->count_produk($id) > 0) {
-            $this->session->set_flashdata('error', 'Kategori gagal dihapus. Kategori masih digunakan oleh produk.');
-        } elseif ($this->kategori_model->delete($id)) {
-            $this->session->set_flashdata('success', 'Kategori berhasil dihapus.');
+        if ($kategori) {
+            if ($this->Produk_kategori_model->hapus($id)) {
+                $this->_alert('success', 'Berhasil menghapus kategori!!');
+            } else {
+                $this->_alert('danger', 'Gagal menghapus kategori!!');
+            }
         } else {
-            $this->session->set_flashdata('error', 'Kategori gagal dihapus.');
+            $this->_alert('danger', 'Kategori tidak ditemukan!!');
         }
         redirect('admin/kategori');
     }
+        // ---------- UPDATE ----------
 
-    public function ubah($id)
+    public function ubah_kategori($id)
     {
-        $kategori = $this->kategori_model->get_by_id($id);
+        // cek dulu apakah id dengan kategori ada
+        $kategori = $this->Produk_kategori_model->get_by_id($id);
+
         if (!$kategori) {
-            show_404();
-            return;
+            $this->_alert('danger', 'Kategori tidak ditemukan!!');
+            redirect('admin/kategori');
         }
 
-        $this->render('ubah_kategori', array(
-            'title' => 'Ubah Kategori | PWB',
-            'kategori' => $kategori
-        ));
+        $this->form_validation->set_rules('nama_kategori', 'Nama Kategori', 'required');
+
+        if ($this->form_validation->run() !== FALSE) {
+            $this->_ubah_kategori($id);
+        } else {
+            $data['title']    = 'Ubah Kategori';
+            $data['kategori'] = $kategori;
+            $this->_render('administrator/kategori/ubah_kategori', $data);
+        }
     }
 
-    public function update($id)
+    private function _ubah_kategori($id)
     {
-        $kategori = $this->kategori_model->get_by_id($id);
-        if (!$kategori) {
-            show_404();
-            return;
-        }
-
-        $this->form_validation->set_rules('nama', 'Nama kategori', 'required|trim|max_length[100]');
-        $this->form_validation->set_rules('deskripsi', 'Deskripsi', 'trim|max_length[100]');
-
-        if ($this->form_validation->run() === FALSE) {
-            $this->render('ubah_kategori', array(
-                'title' => 'Ubah Kategori | PWB',
-                'kategori' => $kategori
-            ));
-            return;
-        }
-
         $data = array(
-            'nama' => trim($this->input->post('nama', TRUE)),
-            'deskripsi' => trim($this->input->post('deskripsi', TRUE))
+            'nama'      => ucwords($this->input->post('nama_kategori', TRUE)),
+            'deskripsi' => ucfirst($this->input->post('deskripsi_kategori', TRUE))
         );
 
-        if ($this->kategori_model->update($id, $data)) {
-            $this->session->set_flashdata('success', 'Kategori berhasil diubah.');
+        if ($this->Produk_kategori_model->ubah($data, $id)) {
+            $this->_alert('success', 'Berhasil mengubah kategori!!');
         } else {
-            $this->session->set_flashdata('error', 'Kategori gagal diubah.');
+            $this->_alert('danger', 'Gagal mengubah kategori!!');
         }
         redirect('admin/kategori');
     }
 }
+

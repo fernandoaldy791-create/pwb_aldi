@@ -23,15 +23,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-// base_url dideteksi otomatis, jadi proyek bisa ditaruh di folder apa pun
-// (mis. http://localhost/pwb_aldi/ atau http://localhost/pwbti/) tanpa edit manual.
-if (isset($_SERVER['HTTP_HOST'])) {
-    $_proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $_dir   = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
-    $config['base_url'] = $_proto . '://' . $_SERVER['HTTP_HOST'] . rtrim($_dir, '/') . '/';
-} else {
-    $config['base_url'] = 'http://localhost/pwb_aldi/';
-}
+$config['base_url'] = 'http://localhost/pwb_aldi/';
 
 /*
 |--------------------------------------------------------------------------
@@ -43,7 +35,7 @@ if (isset($_SERVER['HTTP_HOST'])) {
 | variable so that it is blank.
 |
 */
-$config['index_page'] = '';
+$config['index_page'] = 'index.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -334,7 +326,7 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/userguide3/libraries/encryption.html
 |
 */
-$config['encryption_key'] = 'pwb_aldi ';
+$config['encryption_key'] = '';
 
 /*
 |--------------------------------------------------------------------------
@@ -538,3 +530,4 @@ $config['rewrite_short_tags'] = FALSE;
 | Array:		array('10.0.1.200', '192.168.5.0/24')
 */
 $config['proxy_ips'] = '';
+$route['admin/kategori'] = 'administrator/kategori_controller/index';

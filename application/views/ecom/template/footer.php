@@ -1,5 +1,3 @@
-
-<!-- <div class="b-example-divider"></div> -->
 <div class="container mt-4">
     <footer class="py-5">
         <div class="row">
@@ -52,36 +50,23 @@
         <div class="d-flex flex-column flex-sm-row justify-content-between py-4 my-4 border-top">
             <p>© 2022 Company, Inc. All rights reserved.</p>
             <ul class="list-unstyled d-flex">
-                <li class="ms-3">
-                    <a class="link-dark" href="#">
-                        <svg class="bi" width="24" height="24">
+                <li class="ms-3"><a class="link-dark" href="#"><svg class="bi" width="24" height="24">
                             <use xlink:href="#twitter"></use>
-                        </svg>
-                    </a>
-                </li>
-                <li class="ms-3">
-                    <a class="link-dark" href="#">
-                        <svg class="bi" width="24" height="24">
+                        </svg></a></li>
+                <li class="ms-3"><a class="link-dark" href="#"><svg class="bi" width="24" height="24">
                             <use xlink:href="#instagram"></use>
-                        </svg>
-                    </a>
-                </li>
-                <li class="ms-3">
-                    <a class="link-dark" href="#">
-                        <svg class="bi" width="24" height="24">
+                        </svg></a></li>
+                <li class="ms-3"><a class="link-dark" href="#"><svg class="bi" width="24" height="24">
                             <use xlink:href="#facebook"></use>
-                        </svg>
-                    </a>
-                </li>
+                        </svg></a></li>
             </ul>
         </div>
     </footer>
 </div>
 
+
 <script src="<?= base_url() ?>assets/plugins/bootstrap/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-
 <script src="<?= base_url() ?>assets/js/scripts.js"></script>
-
 <script type="text/javascript" src="<?= base_url() ?>assets/plugins/slick/slick.min.js"></script>
 
 </body>

@@ -1,23 +1,68 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+/*
+| -------------------------------------------------------------------------
+| URI ROUTING
+| -------------------------------------------------------------------------
+| This file lets you re-map URI requests to specific controller functions.
+|
+| Typically there is a one-to-one relationship between a URL string
+| and its corresponding controller class/method. The segments in a
+| URL normally follow this pattern:
+|
+|	example.com/class/method/id/
+|
+| In some instances, however, you may want to remap this relationship
+| so that a different class/function is called than the one
+| corresponding to the URL.
+|
+| Please see the user guide for complete details:
+|
+|	https://codeigniter.com/userguide3/general/routing.html
+|
+| -------------------------------------------------------------------------
+| RESERVED ROUTES
+| -------------------------------------------------------------------------
+|
+| There are three reserved routes:
+|
+|	$route['default_controller'] = 'welcome';
+|
+| This route indicates which controller class should be loaded if the
+| URI contains no data. In the above example, the "welcome" class
+| would be loaded.
+|
+|	$route['404_override'] = 'errors/page_missing';
+|
+| This route will tell the Router which controller/method to use if those
+| provided in the URL cannot be matched to a valid route.
+|
+|	$route['translate_uri_dashes'] = FALSE;
+|
+| This is not exactly a route, but allows you to automatically route
+| controller and method names that contain dashes. '-' isn't a valid
+| class or method name character, so it requires translation.
+| When you set this option to TRUE, it will replace ALL dashes in the
+| controller and method URI segments.
+|
+| Examples:	my-controller/index	-> my_controller/index
+|		my-controller/my-method	-> my_controller/my_method
+*/
 $route['default_controller'] = 'dashboard';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 
-#auth & dashboard
-$route['admin/login']     = 'administrator/Admin_auth_controller/index';
-$route['admin/auth']      = 'administrator/Admin_auth_controller/auth';
-$route['admin/logout']    = 'administrator/Admin_auth_controller/logout';
-$route['admin/dashboard'] = 'administrator/Admin_dashboard_controller/index';
+$route['admin'] = 'administrator/Admin_dashboard_controller/index';
 
-#kategori
+$route['admin/login']  = 'administrator/admin_auth_controller/index';
+$route['admin/logout'] = 'administrator/admin_auth_controller/logout';
+
+# admin kategori
 $route['admin/kategori']                = 'administrator/Kategori_controller/index';
-$route['admin/kategori/tambah']         = 'administrator/Kategori_controller/tambah';
-$route['admin/kategori/simpan']         = 'administrator/Kategori_controller/simpan';
-$route['admin/kategori/ubah/(:num)']    = 'administrator/Kategori_controller/ubah/$1';
-$route['admin/kategori/update/(:num)']  = 'administrator/Kategori_controller/update/$1';
-$route['admin/kategori/hapus/(:num)']   = 'administrator/Kategori_controller/hapus/$1';
+$route['admin/kategori/tambah']         = 'administrator/Kategori_controller/tambah_kategori';
+$route['admin/kategori/ubah/(:num)']    = 'administrator/Kategori_controller/ubah_kategori/$1';
+$route['admin/kategori/hapus/(:num)']   = 'administrator/Kategori_controller/hapus_kategori/$1';
 
 $route['admin/ekspedisi2422500068']                = 'administrator/ekspedisi2422500068_controller/index';
 $route['admin/ekspedisi2422500068/tambah']         = 'administrator/ekspedisi2422500068_controller/tambah';
@@ -26,33 +71,32 @@ $route['admin/ekspedisi2422500068/ubah/(:num)']    = 'administrator/ekspedisi242
 $route['admin/ekspedisi2422500068/update/(:num)']  = 'administrator/ekspedisi2422500068_controller/update/$1';
 $route['admin/ekspedisi2422500068/hapus/(:num)']   = 'administrator/ekspedisi2422500068_controller/hapus/$1';
 
-#produk
-$route['admin/produk']                      = 'administrator/Produk_controller/index';
-$route['admin/produk/tambah']               = 'administrator/Produk_controller/tambah_produk';
-$route['admin/produk/ubah/(:num)']          = 'administrator/Produk_controller/ubah_produk/$1';
-$route['admin/produk/hapus/(:num)']         = 'administrator/Produk_controller/hapus_produk/$1';
-#hapus satu gambar produk (untuk TUGAS: ganti gambar pada halaman ubah)
-$route['admin/produk/hapus_gambar/(:num)']  = 'administrator/Produk_controller/hapus_gambar/$1';
+$route['admin/produk']                 = 'administrator/Produk_controller/index';
+$route['admin/produk/tambah']          = 'administrator/Produk_controller/tambah_produk';
+$route['admin/produk/ubah/(:num)']     = 'administrator/Produk_controller/ubah_produk/$1';
+$route['admin/produk/hapus/(:num)']    = 'administrator/Produk_controller/hapus_produk/$1';
+$route['admin/produk/hapus_gambar/(:num)'] = 'administrator/Produk_controller/hapus_gambar/$1';
+$route['admin/produk/ganti_gambar'] = 'administrator/Produk_controller/ganti_gambar';
 
-#pelanggan
-$route['login']    = 'pelanggan_controller/login';
+
+$route['login'] = 'pelanggan_controller/login';
 $route['register'] = 'pelanggan_controller/register';
-$route['logout']   = 'pelanggan_controller/logout';
-$route['profil']   = 'pelanggan_controller/profil'; // Untuk halaman profil
+$route['logout'] = 'pelanggan_controller/logout';
 
-#ecom (front-end toko)
-$route['produk']                = 'produk_controller/detail';
-$route['produk/(:num)']         = 'produk_controller/detail/$1';
-$route['semua-produk']          = 'produk_controller/index';
-$route['kategori/(:num)']       = 'produk_controller/index/$1';
+$route['produk'] = 'produk_controller/detail';
+$route['produk/(:num)'] = 'produk_controller/detail/$1';
 
-#Keranjang
-$route['keranjang']        = 'keranjang_controller/index';
+
+$route['keranjang'] = 'keranjang_controller/index';
 $route['keranjang/tambah'] = 'keranjang_controller/tambah';
-$route['keranjang/ubah']   = 'keranjang_controller/ubah_keranjang';
-$route['keranjang/hapus']  = 'keranjang_controller/hapus_produk_keranjang';
+$route['keranjang/ubah'] = 'keranjang_controller/ubah_keranjang';
+$route['keranjang/hapus'] = 'keranjang_controller/hapus_produk_keranjang';
 
-#Pesanan (checkout dari keranjang)
-$route['pesanan']          = 'pesanan_controller/index';
-$route['pesanan/tambah']   = 'pesanan_controller/tambah';
-$route['pesanan/(:num)']   = 'pesanan_controller/detail/$1';
+
+$route['pesanan'] = 'pesanan_controller/index';
+$route['pesanan/tambah'] = 'pesanan_controller/tambah_pesanan';
+
+$route['pembayaran/(:num)'] = 'pembayaran_controller/index/$1';
+
+$route['admin/pesanan'] = 'administrator/admin_pesanan_controller/index';
+$route['admin/pesanan/cetak/(:num)'] = 'administrator/admin_pesanan_controller/cetak_struk/$1';

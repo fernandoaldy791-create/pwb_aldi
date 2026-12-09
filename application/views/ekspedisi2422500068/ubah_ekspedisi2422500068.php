@@ -29,7 +29,7 @@
                     <h3 class="card-title">Form Ubah Ekspedisi</h3>
                 </div>
 
-                <?= form_open('admin/ekspedisi2422500068/update/' . $ekspedisi2422500068['id_ekspedisi068']); ?>
+                <?= form_open('admin/ekspedisi2422500068/update/' . $ekspedisi2422500068['id_ekspedisi032']); ?>
 
                 <div class="card-body">
 
@@ -40,60 +40,60 @@
                     <?php endif; ?>
 
                     <div class="form-group">
-                        <label for="nama_ekspedisi068">Nama Ekspedisi</label>
+                        <label for="nama_ekspedisi032">Nama Ekspedisi</label>
                         <input
                             type="text"
-                            name="nama_ekspedisi068"
-                            id="nama_ekspedisi068"
+                            name="nama_ekspedisi032"
+                            id="nama_ekspedisi032"
                             class="form-control"
                             maxlength="100"
-                            value="<?= set_value('nama_ekspedisi068', $ekspedisi2422500068['nama_ekspedisi068']); ?>"
+                            value="<?= set_value('nama_ekspedisi032', $ekspedisi2422500068['nama_ekspedisi032']); ?>"
                             placeholder="Masukkan nama ekspedisi"
                             required>
                     </div>
 
                     <div class="form-group">
-                        <label for="jenis_layanan068">Jenis Layanan</label>
+                        <label for="jenis_layanan032">Jenis Layanan</label>
                         <textarea
-                            name="jenis_layanan068"
-                            id="jenis_layanan068"
+                            name="jenis_layanan032"
+                            id="jenis_layanan032"
                             class="form-control"
                             rows="3"
                             maxlength="100"
-                            placeholder="Contoh: Reguler, Express, Same Day"><?= set_value('jenis_layanan068', $ekspedisi2422500068['jenis_layanan068']); ?></textarea>
+                            placeholder="Contoh: Reguler, Express, Same Day"><?= set_value('jenis_layanan032', $ekspedisi2422500068['jenis_layanan032']); ?></textarea>
                     </div>
 
                     <div class="form-group">
-                        <label for="tarif_per_kg068">Tarif Per Kilogram</label>
+                        <label for="tarif_per_kg032">Tarif Per Kilogram</label>
                         <input
                             type="number"
-                            name="tarif_per_kg068"
-                            id="tarif_per_kg068"
+                            name="tarif_per_kg032"
+                            id="tarif_per_kg032"
                             class="form-control"
                             min="0"
                             step="1"
-                            value="<?= set_value('tarif_per_kg068', $ekspedisi2422500068['tarif_per_kg068']); ?>"
+                            value="<?= set_value('tarif_per_kg032', $ekspedisi2422500068['tarif_per_kg032']); ?>"
                             placeholder="Masukkan tarif per kilogram"
                             required>
                     </div>
 
                     <div class="form-group">
-                        <label for="status068">Status</label>
+                        <label for="status032">Status</label>
                         <select
-                            name="status068"
-                            id="status068"
+                            name="status032"
+                            id="status032"
                             class="form-control"
                             required>
 
                             <option value="">-- Pilih Status --</option>
 
                             <option value="Aktif"
-                                <?= set_select('status068', 'Aktif', $ekspedisi2422500068['status068'] == 'Aktif'); ?>>
+                                <?= set_select('status032', 'Aktif', $ekspedisi2422500068['status032'] == 'Aktif'); ?>>
                                 Aktif
                             </option>
 
                             <option value="Nonaktif"
-                                <?= set_select('status068', 'Nonaktif', $ekspedisi2422500068['status068'] == 'Nonaktif'); ?>>
+                                <?= set_select('status032', 'Nonaktif', $ekspedisi2422500068['status032'] == 'Nonaktif'); ?>>
                                 Nonaktif
                             </option>
 

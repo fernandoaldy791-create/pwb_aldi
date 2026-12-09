@@ -1,64 +1,76 @@
+
 <?php
 defined('BASEPATH') or exit('No direct script access allowed');
 
 class Produk_model extends CI_Model
 {
-
     private $_table = "produk";
 
- 
-    public function get_all($kategori_id = 0, $keyword = '', $limit = 0)
+    // Mengambil semua produk dan jumlah produk terjual
+    public function get_all()
     {
-        $terjual = "(SELECT COALESCE(SUM(pp.jumlah), 0) FROM pesanan_produk pp "
-            . "JOIN pesanan ps ON ps.id_pesanan = pp.pesanan_id "
-            . "WHERE pp.produk_id = produk.id_produk AND ps.status IN ('dibayar','dikirim','selesai')) AS terjual";
+        $this->db->select("
+            produk.id_produk,
+            produk.nama AS pd_nama,
+            produk.stok,
+            produk.deskripsi,
+            produk.harga,
+            kategori.nama AS kt_nama,
 
-        $this->db->select('produk.id_produk, produk.nama as pd_nama, produk.stok, produk.harga, produk.deskripsi, produk.categori_id, kategori.nama as kt_nama, ' . $terjual, FALSE);
+            COALESCE(
+                (
+                    SELECT SUM(pp.jumlah)
+                    FROM pesanan_produk pp
+                    WHERE pp.produk_id = produk.id_produk
+                ),
+                0
+            ) AS terjual
+        ", false);
+
         $this->db->from($this->_table);
-        $this->db->join('kategori', 'kategori.id_kategori = produk.categori_id');
-        if ((int) $kategori_id > 0) {
-            $this->db->where('produk.categori_id', (int) $kategori_id);
-        }
-        if ($keyword !== '') {
-            $this->db->like('produk.nama', $keyword);
-        }
-        $this->db->order_by('produk.id_produk', 'ASC');
-        if ((int) $limit > 0) {
-            $this->db->limit((int) $limit);
-        }
+
+        $this->db->join(
+            'kategori',
+            'kategori.id_kategori = produk.kategori_id'
+        );
+
         $query = $this->db->get();
+
         return $query->result_array();
     }
 
+    // Menambahkan produk
     public function tambah($data)
     {
         $this->db->insert($this->_table, $data);
-   
+
         return $this->db->insert_id();
     }
 
+    // Mengambil produk berdasarkan ID
     public function get_by_id($id)
     {
         $this->db->where('id_produk', $id);
+
         $query = $this->db->get($this->_table);
+
         return $query->row_array();
     }
 
+    // Mengubah produk
     public function ubah($data, $id)
     {
         $this->db->where('id_produk', $id);
 
-        return (bool) $this->db->update($this->_table, $data);
+        return $this->db->update($this->_table, $data);
     }
 
+    // Menghapus produk
     public function hapus($id)
     {
-        $this->db->delete($this->_table, array('id_produk' => $id));
-    }
-
-   
-    public function count_pesanan($id)
-    {
-        return (int) $this->db->where('produk_id', (int) $id)->count_all_results('pesanan_produk');
+        return $this->db->delete(
+            $this->_table,
+            array('id_produk' => $id)
+        );
     }
 }

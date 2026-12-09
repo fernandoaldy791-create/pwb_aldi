@@ -1,38 +1,37 @@
 <?php
-defined('BASEPATH') or exit('No direct script access allowed');
+defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Produk_kategori_model extends CI_Model
 {
-    private $table = 'kategori';
+    private $_table = 'kategori';
 
     public function get_all()
     {
-        return $this->db->order_by('id_kategori', 'ASC')->get($this->table)->result_array();
+        $this->db->order_by('id_kategori', 'ASC');
+        return $this->db->get($this->_table)->result_array();
     }
 
+    public function tambah($data)
+    {
+        $this->db->insert($this->_table, $data);
+        // cek apakah berhasil atau tidak input data
+        return ($this->db->affected_rows() == 1);
+    }
     public function get_by_id($id)
     {
-        return $this->db->get_where($this->table, array('id_kategori' => (int) $id))->row_array();
+        $this->db->where('id_kategori', $id);
+        return $this->db->get($this->_table)->row_array();
     }
 
-    public function insert($data)
+    public function hapus($id)
     {
-        return $this->db->insert($this->table, $data);
+        $this->db->delete($this->_table, array('id_kategori' => $id));
+        return ($this->db->affected_rows() == 1);
     }
-
-    public function update($id, $data)
+        public function ubah($data, $id)
     {
-        return $this->db->where('id_kategori', (int) $id)->update($this->table, $data);
-    }
-
-    public function delete($id)
-    {
-        return $this->db->where('id_kategori', (int) $id)->delete($this->table);
-    }
-
-   
-    public function count_produk($id)
-    {
-        return (int) $this->db->where('categori_id', (int) $id)->count_all_results('produk');
+        $this->db->where('id_kategori', $id);
+        // update() mengembalikan TRUE walau data tidak berubah (affected_rows = 0)
+        return (bool) $this->db->update($this->_table, $data);
     }
 }

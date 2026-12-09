@@ -1,139 +1,308 @@
+
 <?php
 defined('BASEPATH') or exit('No direct script access allowed');
 
-/**
- * @property Keranjang_model $keranjang_model
- * @property Keranjang_produk_model $keranjang_produk_model
- * @property Pesanan_model $pesanan_model
- * @property Pelanggan_model $pelanggan_model
- * @property Produk_model $produk_model
- */
 class Pesanan_controller extends CI_Controller
 {
     public function __construct()
     {
         parent::__construct();
+
         $this->load->model('keranjang_model');
         $this->load->model('keranjang_produk_model');
-        $this->load->model('pesanan_model');
-        $this->load->model('pelanggan_model');
         $this->load->model('produk_model');
+        $this->load->model('produk_gambar_model');
+        $this->load->model('pesanan_model');
+        $this->load->model('pesanan_produk_model');
+        $this->load->model('pembayaran_model');
+
         if (!$this->session->has_userdata('pelanggan_login')) {
-            $this->__alert('warning', 'Silakan login terlebih dahulu.');
             redirect('login');
-            die;
+            exit;
         }
     }
 
-    // daftar pesanan milik pelanggan
+    // Menampilkan riwayat pesanan pelanggan
     public function index()
     {
-        $data['list_pesanan'] = $this->pesanan_model->get_by_pelanggan($this->session->userdata('id'));
-        $this->load->view('ecom/template/header');
-        $this->load->view('ecom/pesanan_list', $data);
-        $this->load->view('ecom/template/footer');
-    }
-
-    public function detail($id = 0)
-    {
-        $pesanan = $this->pesanan_model->get_by_id_pelanggan($id, $this->session->userdata('id'));
-        if (!$pesanan) {
-            $this->__alert('danger', 'Pesanan tidak ditemukan!');
-            redirect('pesanan');
-            return;
-        }
-        $data['pesanan'] = $pesanan;
-        $data['list_item'] = $this->pesanan_model->get_items($id);
-        $this->load->view('ecom/template/header');
-        $this->load->view('ecom/pesanan_detail', $data);
-        $this->load->view('ecom/template/footer');
-    }
-
-
-    public function tambah()
-    {
-        if ($this->input->method() !== 'post') {
-            redirect('keranjang');
-            return;
-        }
-
         $pelanggan_id = $this->session->userdata('id');
-        $keranjang_id = (int) $this->input->post('keranjang_id');
 
-        // keranjang harus milik pelanggan yang login dan tidak kosong
-        $keranjang = $this->keranjang_model->getKeranjangByIdAndPelanggan($keranjang_id, $pelanggan_id);
-        $items = $keranjang ? $this->keranjang_produk_model->get_by_keranjang($keranjang_id) : [];
-        if (!$keranjang || empty($items)) {
-            $this->__alert('danger', 'Keranjang kosong atau tidak ditemukan!');
+        $pesanan = $this->pesanan_model
+            ->get_by_pelanggan($pelanggan_id);
+
+        if (!$pesanan) {
+            $this->session->set_flashdata(
+                'message',
+                '<div class="alert alert-info">
+                    Anda belum memiliki pesanan.
+                </div>'
+            );
+
             redirect('keranjang');
             return;
         }
 
-      
-        $total = 0;
-        $baris = [];
-        foreach ($items as $item) {
-            $produk = $this->produk_model->get_by_id($item['produk_id']);
-            if (!$produk || $produk['stok'] < $item['jumlah']) {
-                $nama = $produk ? $produk['nama'] : 'Produk';
-                $this->__alert('danger', 'Stok ' . $nama . ' tidak cukup. Silakan ubah jumlah di keranjang.');
+        $data['pesanan'] = [];
+
+        foreach ($pesanan as $item) {
+
+            $id_pesanan = $item['id_pesanan'];
+
+            $pesanan_produk = $this->pesanan_produk_model
+                ->get_by_id_pesanan($id_pesanan);
+
+            $produk_data = [];
+
+            foreach ($pesanan_produk as $produk_item) {
+
+                $produk = $this->produk_model
+                    ->get_by_id($produk_item['produk_id']);
+
+                if ($produk) {
+
+                    $gambar_produk = $this->produk_gambar_model
+                        ->get_by_produk_id($produk_item['produk_id']);
+
+                    $produk_item['harga'] = $produk['harga'];
+                    $produk_item['nama_produk'] = $produk['nama'];
+
+                    $produk_item['gambar'] = !empty($gambar_produk)
+                        ? base_url(
+                            'uploads/produk/' .
+                            $gambar_produk[0]['nama_gambar']
+                        )
+                        : null;
+
+                    $produk_data[] = $produk_item;
+                }
+            }
+
+            $item['produk'] = $produk_data;
+
+            $pembayaran = $this->pembayaran_model
+                ->get_by_pesanan($id_pesanan);
+
+            $item['status_pembayaran'] = $pembayaran
+                ? $pembayaran['status']
+                : 'Menunggu Pembayaran';
+
+            $data['pesanan'][] = $item;
+        }
+
+        $this->load->view('ecom/template/header');
+        $this->load->view('ecom/pesanan', $data);
+        $this->load->view('ecom/template/footer');
+    }
+
+    // Proses checkout / membuat pesanan
+    public function tambah_pesanan()
+    {
+        $pelanggan_id = $this->session->userdata('id');
+
+        $id_keranjang = $this->input->post('keranjang_id');
+
+        // Validasi keranjang milik pelanggan
+        if (empty($id_keranjang)) {
+            redirect('keranjang');
+            return;
+        }
+
+        $keranjang = $this->keranjang_model
+            ->getKeranjangByIdAndPelanggan(
+                $id_keranjang,
+                $pelanggan_id
+            );
+
+        if (!$keranjang) {
+
+            $this->session->set_flashdata(
+                'message',
+                '<div class="alert alert-danger">
+                    Keranjang tidak ditemukan.
+                </div>'
+            );
+
+            redirect('keranjang');
+            return;
+        }
+
+        // Ambil produk dalam keranjang
+        $keranjang_produk = $this->keranjang_produk_model
+            ->get_by_keranjang($id_keranjang);
+
+        if (empty($keranjang_produk)) {
+
+            $this->session->set_flashdata(
+                'message',
+                '<div class="alert alert-danger">
+                    Keranjang masih kosong.
+                </div>'
+            );
+
+            redirect('keranjang');
+            return;
+        }
+
+        // Periksa semua stok sebelum checkout
+        foreach ($keranjang_produk as $item) {
+
+            $produk = $this->produk_model
+                ->get_by_id($item['produk_id']);
+
+            $jumlah = (int) $item['jumlah'];
+
+            if (
+                !$produk ||
+                $jumlah <= 0 ||
+                (int) $produk['stok'] < $jumlah
+            ) {
+
+                $this->session->set_flashdata(
+                    'message',
+                    '<div class="alert alert-danger">
+                        Stok produk tidak cukup atau produk tidak ditemukan.
+                    </div>'
+                );
+
                 redirect('keranjang');
                 return;
             }
-            $total += $produk['harga'] * $item['jumlah'];
-            $baris[] = ['produk_id' => $produk['id_produk'], 'jumlah' => (int) $item['jumlah'], 'harga' => (int) $produk['harga']];
         }
 
-        $pelanggan = $this->pelanggan_model->get_by_id($pelanggan_id);
-        $alamat = trim($pelanggan['alamat'] . ', ' . $pelanggan['kota'] . ' ' . $pelanggan['kode_pos'] . ', ' . $pelanggan['provinsi'], ' ,');
-
-      
-        $berhasil = TRUE;
+        // Mulai transaksi database
         $this->db->trans_begin();
-        $this->db->insert('pesanan', [
-            'pelanggan_id' => $pelanggan_id,
-            'total' => $total,
-            'status' => 'menunggu',
-            'alamat_pengiriman' => $alamat
-        ]);
-        $pesanan_id = $this->db->insert_id();
-        foreach ($baris as $b) {
-            $this->db->insert('pesanan_produk', [
-                'pesanan_id' => $pesanan_id,
-                'produk_id' => $b['produk_id'],
-                'jumlah' => $b['jumlah'],
-                'harga' => $b['harga']
-            ]);
-      
-            $this->db->query('UPDATE produk SET stok = stok - ? WHERE id_produk = ? AND stok >= ?', [$b['jumlah'], $b['produk_id'], $b['jumlah']]);
-            if ($this->db->affected_rows() != 1) {
-                $berhasil = FALSE;
-                break;
-            }
-        }
-        if ($berhasil) {
-            $this->keranjang_model->hapus($keranjang_id); // isi keranjang ikut terhapus (CASCADE)
-        }
 
-        if ($berhasil && $this->db->trans_status() !== FALSE) {
-            $this->db->trans_commit();
-        } else {
+        // Data pesanan
+        $data_pesanan = [
+            'pelanggan_id' => $pelanggan_id,
+            'tanggal_pesanan' => date('Y-m-d H:i:s'),
+            'total_pesanan' => $keranjang['total']
+        ];
+
+        // Simpan pesanan
+        $id_pesanan = $this->pesanan_model
+            ->tambah($data_pesanan);
+
+        if (!$id_pesanan) {
+
             $this->db->trans_rollback();
-            $this->__alert('danger', 'Checkout gagal, stok berubah. Silakan coba lagi.');
+
+            $this->session->set_flashdata(
+                'message',
+                '<div class="alert alert-danger">
+                    Gagal membuat pesanan.
+                </div>'
+            );
+
             redirect('keranjang');
             return;
         }
 
-        $this->__alert('success', 'Checkout berhasil! Pesanan #' . $pesanan_id . ' telah dibuat.');
-        redirect('pesanan/' . $pesanan_id);
-    }
+        // Simpan detail produk dan kurangi stok
+        foreach ($keranjang_produk as $item) {
 
-    private function __alert($tipe, $pesan)
-    {
-        $this->session->set_flashdata('message', '
-            <div class="alert alert-' . $tipe . ' alert-dismissible fade show" role="alert">
-                ' . html_escape($pesan) . '
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>');
+            $produk = $this->produk_model
+                ->get_by_id($item['produk_id']);
+
+            if (!$produk) {
+
+                $this->db->trans_rollback();
+
+                $this->session->set_flashdata(
+                    'message',
+                    '<div class="alert alert-danger">
+                        Produk tidak ditemukan.
+                    </div>'
+                );
+
+                redirect('keranjang');
+                return;
+            }
+
+            $jumlah = (int) $item['jumlah'];
+
+            // Periksa ulang stok
+            if ($jumlah <= 0 || (int) $produk['stok'] < $jumlah) {
+
+                $this->db->trans_rollback();
+
+                $this->session->set_flashdata(
+                    'message',
+                    '<div class="alert alert-danger">
+                        Stok produk tidak mencukupi.
+                    </div>'
+                );
+
+                redirect('keranjang');
+                return;
+            }
+
+            // Data detail pesanan
+            $data_produk = [
+                'pesanan_id' => $id_pesanan,
+                'produk_id' => $item['produk_id'],
+                'jumlah' => $jumlah
+            ];
+
+            // Simpan detail pesanan
+            $berhasil = $this->pesanan_produk_model
+                ->tambah($data_produk);
+
+            if (!$berhasil) {
+
+                $this->db->trans_rollback();
+
+                $this->session->set_flashdata(
+                    'message',
+                    '<div class="alert alert-danger">
+                        Gagal menyimpan detail pesanan.
+                    </div>'
+                );
+
+                redirect('keranjang');
+                return;
+            }
+
+            // Kurangi stok produk
+            $stok_baru = (int) $produk['stok'] - $jumlah;
+
+            $this->produk_model->ubah(
+                ['stok' => $stok_baru],
+                $item['produk_id']
+            );
+        }
+
+        // Hapus keranjang dalam transaksi yang sama
+        $this->keranjang_model->hapus($id_keranjang);
+
+        $this->keranjang_produk_model->hapus($id_keranjang);
+
+        // Pastikan seluruh query berhasil
+        if ($this->db->trans_status() === FALSE) {
+
+            $this->db->trans_rollback();
+
+            $this->session->set_flashdata(
+                'message',
+                '<div class="alert alert-danger">
+                    Checkout gagal. Silakan coba kembali.
+                </div>'
+            );
+
+            redirect('keranjang');
+            return;
+        }
+
+        // Simpan seluruh perubahan
+        $this->db->trans_commit();
+
+        $this->session->set_flashdata(
+            'message',
+            '<div class="alert alert-success">
+                Pesanan berhasil dibuat.
+            </div>'
+        );
+
+        redirect('pesanan');
     }
 }
