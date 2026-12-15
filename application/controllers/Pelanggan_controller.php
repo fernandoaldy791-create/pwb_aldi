@@ -68,6 +68,25 @@ class Pelanggan_controller extends CI_Controller
     }
     // ============================================
 
+    public function profil()
+    {
+        if (!$this->session->has_userdata('pelanggan_login')) {
+            redirect('login');
+            return;
+        }
+
+        $data['pelanggan'] = $this->pelanggan_model->get_by_id($this->session->userdata('id'));
+
+        if (!$data['pelanggan']) {
+            show_404();
+            return;
+        }
+
+        $this->load->view('ecom/template/header');
+        $this->load->view('ecom/pelanggan_profil', $data);
+        $this->load->view('ecom/template/footer');
+    }
+
     public function register()
     {
         if ($this->session->has_userdata('pelanggan_login')) {
