@@ -101,3 +101,8 @@ $route['pembayaran/(:num)'] = 'pembayaran_controller/index/$1';
 
 $route['admin/pesanan'] = 'administrator/admin_pesanan_controller/index';
 $route['admin/pesanan/cetak/(:num)'] = 'administrator/admin_pesanan_controller/cetak_struk/$1';
+$route['admin/pengiriman/(:num)'] = 'administrator/admin_pesanan_controller/pengiriman/$1';
+$route['admin/pengiriman/data/(:num)'] = 'administrator/admin_pesanan_controller/data_pengiriman/$1';
+$route['admin/pengiriman/simpan/(:num)'] = 'administrator/admin_pesanan_controller/simpan_pengiriman/$1';
+$route['admin/pengiriman/cetak/(:num)'] = 'administrator/admin_pesanan_controller/cetak_pengiriman/$1';
+$route['admin/laporan'] = 'administrator/admin_pesanan_controller/laporan';

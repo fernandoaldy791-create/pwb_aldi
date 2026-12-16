@@ -1,0 +1,5 @@
+-- Referensi skema dari dbpwb.sql yang diberikan pada 16 Desember 2026.
+-- Tidak perlu dijalankan: tabel pengiriman sudah tersedia pada dump terbaru.
+-- Aplikasi menggunakan kolom: id_pengiriman, pesanan_id, tanggal_kirim,
+-- ekspedisi, no_resi. Status laporan diturunkan dari tanggal_kirim.
+-- Tabel ekspedisi2422500068 menggunakan kolom dengan akhiran 068.

@@ -92,16 +92,16 @@
                                             <td><?= $no++; ?></td>
 
                                             <td>
-                                                <?= html_escape($row['nama_ekspedisi032']); ?>
+                                                <?= html_escape($row['nama_ekspedisi068']); ?>
                                             </td>
 
                                             <td>
-                                                <?= html_escape($row['jenis_layanan032']); ?>
+                                                <?= html_escape($row['jenis_layanan068']); ?>
                                             </td>
 
                                             <td>
                                                 Rp <?= number_format(
-                                                    (float) $row['tarif_per_kg032'],
+                                                    (float) $row['tarif_per_kg068'],
                                                     0,
                                                     ',',
                                                     '.'
@@ -109,7 +109,7 @@
                                             </td>
 
                                             <td>
-                                                <?php if ($row['status032'] == 'Aktif'): ?>
+                                                <?php if ($row['status068'] == 'Aktif'): ?>
                                                     <span class="badge badge-success">
                                                         Aktif
                                                     </span>
@@ -122,12 +122,12 @@
 
                                             <!-- Tombol Action -->
                                             <td>
-                                                <a href="<?= site_url('admin/ekspedisi2422500068/ubah/' . $row['id_ekspedisi032']); ?>"
+                                                <a href="<?= site_url('admin/ekspedisi2422500068/ubah/' . $row['id_ekspedisi068']); ?>"
                                                    class="btn btn-success btn-sm">
                                                     Ubah
                                                 </a>
 
-                                                <a href="<?= site_url('admin/ekspedisi2422500068/hapus/' . $row['id_ekspedisi032']); ?>"
+                                                <a href="<?= site_url('admin/ekspedisi2422500068/hapus/' . $row['id_ekspedisi068']); ?>"
                                                    class="btn btn-danger btn-sm"
                                                    onclick="return confirm('Apakah Anda yakin ingin menghapus data ekspedisi ini?');">
                                                     Hapus

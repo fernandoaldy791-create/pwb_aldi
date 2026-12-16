@@ -50,25 +50,25 @@ class Ekspedisi2422500068_controller extends CI_Controller
     public function simpan()
     {
         $this->form_validation->set_rules(
-            'nama_ekspedisi032',
+            'nama_ekspedisi068',
             'Nama Ekspedisi',
             'required|trim|max_length[100]'
         );
 
         $this->form_validation->set_rules(
-            'jenis_layanan032',
+            'jenis_layanan068',
             'Jenis Layanan',
             'trim|max_length[100]'
         );
 
         $this->form_validation->set_rules(
-            'tarif_per_kg032',
+            'tarif_per_kg068',
             'Tarif Per Kilogram',
             'required|numeric|greater_than_equal_to[0]'
         );
 
         $this->form_validation->set_rules(
-            'status032',
+            'status068',
             'Status',
             'required|in_list[Aktif,Nonaktif]'
         );
@@ -83,21 +83,21 @@ class Ekspedisi2422500068_controller extends CI_Controller
         }
 
         $data = array(
-            'nama_ekspedisi032' => trim(
-                $this->input->post('nama_ekspedisi032', TRUE)
+            'nama_ekspedisi068' => trim(
+                $this->input->post('nama_ekspedisi068', TRUE)
             ),
 
-            'jenis_layanan032' => trim(
-                $this->input->post('jenis_layanan032', TRUE)
+            'jenis_layanan068' => trim(
+                $this->input->post('jenis_layanan068', TRUE)
             ),
 
-            'tarif_per_kg032' => $this->input->post(
-                'tarif_per_kg032',
+            'tarif_per_kg068' => $this->input->post(
+                'tarif_per_kg068',
                 TRUE
             ),
 
-            'status032' => $this->input->post(
-                'status032',
+            'status068' => $this->input->post(
+                'status068',
                 TRUE
             )
         );
@@ -177,25 +177,25 @@ class Ekspedisi2422500068_controller extends CI_Controller
         }
 
         $this->form_validation->set_rules(
-            'nama_ekspedisi032',
+            'nama_ekspedisi068',
             'Nama Ekspedisi',
             'required|trim|max_length[100]'
         );
 
         $this->form_validation->set_rules(
-            'jenis_layanan032',
+            'jenis_layanan068',
             'Jenis Layanan',
             'trim|max_length[100]'
         );
 
         $this->form_validation->set_rules(
-            'tarif_per_kg032',
+            'tarif_per_kg068',
             'Tarif Per Kilogram',
             'required|numeric|greater_than_equal_to[0]'
         );
 
         $this->form_validation->set_rules(
-            'status032',
+            'status068',
             'Status',
             'required|in_list[Aktif,Nonaktif]'
         );
@@ -211,21 +211,21 @@ class Ekspedisi2422500068_controller extends CI_Controller
         }
 
         $data = array(
-            'nama_ekspedisi032' => trim(
-                $this->input->post('nama_ekspedisi032', TRUE)
+            'nama_ekspedisi068' => trim(
+                $this->input->post('nama_ekspedisi068', TRUE)
             ),
 
-            'jenis_layanan032' => trim(
-                $this->input->post('jenis_layanan032', TRUE)
+            'jenis_layanan068' => trim(
+                $this->input->post('jenis_layanan068', TRUE)
             ),
 
-            'tarif_per_kg032' => $this->input->post(
-                'tarif_per_kg032',
+            'tarif_per_kg068' => $this->input->post(
+                'tarif_per_kg068',
                 TRUE
             ),
 
-            'status032' => $this->input->post(
-                'status032',
+            'status068' => $this->input->post(
+                'status068',
                 TRUE
             )
         );

@@ -1,3 +1,9 @@
+<style>
+  @media print {
+    .no-print { display: none !important; }
+  }
+</style>
+
 <div class="content-wrapper">
   <section class="content-header">
     <div class="container-fluid">
@@ -47,8 +53,10 @@
             </tfoot>
           </table>
 
-          <a href="<?= base_url('admin/pesanan') ?>" class="btn btn-secondary">Kembali</a>
-          <button onclick="window.print()" class="btn btn-success">Cetak</button>
+          <div class="no-print">
+            <a href="<?= base_url('admin/pesanan') ?>" class="btn btn-secondary">Kembali</a>
+            <button onclick="window.print()" class="btn btn-success">Cetak</button>
+          </div>
 
         </div>
       </div>

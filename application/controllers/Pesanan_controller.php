@@ -86,6 +86,10 @@ class Pesanan_controller extends CI_Controller
                 ? $pembayaran['status']
                 : 'Menunggu Pembayaran';
 
+            $item['pengiriman'] = $this->db->table_exists('pengiriman')
+                ? $this->db->get_where('pengiriman', array('pesanan_id' => (int) $id_pesanan))->row_array()
+                : null;
+
             $data['pesanan'][] = $item;
         }
 
